@@ -198,7 +198,11 @@ html.screen .powered a{color:var(--ink-3);text-decoration:none}
 .mw-day .dn{font-weight:600;font-size:.85rem}
 .mw-day .cf{font-family:var(--display);font-size:1.45rem;font-weight:700;line-height:1;color:var(--water)}
 .mw-day .cf small{font-size:.5em;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em;margin-left:4px}
-.mw-day .ln{font-size:.8rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-day .ln{font-size:.8rem;color:var(--ink-2)}
+.mw-day .cf small{white-space:nowrap}
+@media (max-width:560px){.mw-days{grid-template-columns:1fr;gap:6px}.mw-day{grid-template-columns:6.2em 1fr;column-gap:10px;align-items:start}
+  .mw-day .dn{grid-column:1;grid-row:1}.mw-day .cf{grid-column:1;grid-row:2 / 4}.mw-day .cf small{display:block;margin:2px 0 0}
+  .mw-day .ln{grid-column:2}.mw-day .ln:nth-child(3){grid-row:1}.mw-day .ln:nth-child(4){grid-row:2}.mw-day .ln:nth-child(5){grid-row:3}}
 .mw-day .ln b{color:var(--ink);font-weight:600}
 .mw-detail{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:.86rem}
 .mw-detail dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
@@ -212,6 +216,7 @@ html.screen .powered a{color:var(--ink-3);text-decoration:none}
 .mw-outlook.short p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 html.screen .mw-day{cursor:default}
 html.screen .mw-day .cf{font-size:1.3rem}
+html.screen .mw-day .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.screen .mw-outlook p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.8rem}
 html.screen .mw-outlook button,html.screen .mw-detail{display:none}
 html.screen .mw-credit a{color:var(--ink-3);text-decoration:none}
