@@ -188,6 +188,34 @@ html.screen .pred-head b{font-size:1.4rem}
 html.screen .pred-facts b{font-size:1.1rem}
 html.screen .powered a{color:var(--ink-3);text-decoration:none}
 
+/* MWIS mountain forecast */
+.mw-head{margin:0 0 8px;font-size:.95rem}
+.mw-head b{font-family:var(--display);font-weight:600;font-size:1.05rem;color:var(--bracken);margin-right:6px}
+.mw-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mw-day{font:inherit;color:inherit;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;display:grid;gap:1px;min-width:0;cursor:pointer}
+.mw-day:hover{border-color:var(--water)}
+.mw-day[aria-pressed="true"]{border-color:var(--water);box-shadow:inset 0 0 0 1px var(--water)}
+.mw-day .dn{font-weight:600;font-size:.85rem}
+.mw-day .cf{font-family:var(--display);font-size:1.45rem;font-weight:700;line-height:1;color:var(--water)}
+.mw-day .cf small{font-size:.5em;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em;margin-left:4px}
+.mw-day .ln{font-size:.8rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-day .ln b{color:var(--ink);font-weight:600}
+.mw-detail{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:.86rem}
+.mw-detail dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.mw-detail dt{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding-top:2px}
+.mw-detail dd{margin:0;color:var(--ink-2)}
+.mw-detail dd b{color:var(--ink);font-weight:600}
+@media (max-width:420px){.mw-detail dl{grid-template-columns:1fr}.mw-detail dt{padding-top:6px}}
+.mw-outlook{margin-top:10px}
+.mw-outlook p{margin:3px 0 0;font-size:.86rem;color:var(--ink-2)}
+.mw-outlook button{font:inherit;font-size:.82rem;font-weight:600;color:var(--water);background:none;border:0;padding:2px 0;cursor:pointer}
+.mw-outlook.short p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html.screen .mw-day{cursor:default}
+html.screen .mw-day .cf{font-size:1.3rem}
+html.screen .mw-outlook p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.8rem}
+html.screen .mw-outlook button,html.screen .mw-detail{display:none}
+html.screen .mw-credit a{color:var(--ink-3);text-decoration:none}
+
 footer{margin-top:18px;color:var(--ink-3);font-size:.78rem;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
 footer a{color:var(--ink-2)}
 .only-screen{display:none}
@@ -295,11 +323,14 @@ html.screen #summit .tbl-wrap{flex:1;min-height:0;overflow:hidden}
       <div class="days" id="valley-days"></div>
     </article>
     <article class="panel" id="mountain">
-      <div class="ph"><h2>Mountain forecasts</h2><span class="tag">Links for now</span></div>
-      <div class="links">
-        <a class="link" href="https://www.mwis.org.uk/forecasts/english-and-welsh/lake-district" target="_blank" rel="noopener"><div><b>MWIS · Lake District</b><br><span>Summary on screen once MWIS agrees</span></div><span class="go">Open</span></a>
-        <a class="link" href="https://weather.metoffice.gov.uk/specialist-forecasts/mountain/lake-district" target="_blank" rel="noopener"><div><b>Met Office · Lake District mountain</b><br><span>Hazards, winds by height, freezing level · Forecast by the Met Office</span></div><span class="go">Open</span></a>
+      <div class="ph"><h2>Mountain forecast · MWIS</h2><span class="upd" id="mwis-upd"></span></div>
+      <div id="mwis-body">
+        <div class="pending">
+          <div class="ico" aria-hidden="true">▲</div>
+          <div><p>Loading the MWIS Lake District forecast…</p></div>
+        </div>
       </div>
+      <p class="note mw-credit">Lake District forecast by <a href="https://www.mwis.org.uk/forecasts/english-and-welsh/lake-district" target="_blank" rel="noopener">MWIS</a> (Mountain Weather Information Service)<span class="only-screen"> · mwis.org.uk</span>. Also check the <a href="https://weather.metoffice.gov.uk/specialist-forecasts/mountain/lake-district" target="_blank" rel="noopener">Met Office mountain forecast</a>.</p>
     </article>
   </section>
 
@@ -309,7 +340,7 @@ html.screen #summit .tbl-wrap{flex:1;min-height:0;overflow:hidden}
       <div class="now" id="summit-now"></div>
       <div class="kv" id="summit-kv"></div>
       <div class="tbl-wrap"><table class="hrs" id="summit-hrs"></table></div>
-      <p class="note">Model forecast for the Scafell Pike summit. Check the forecasters' mountain view below before briefing.</p>
+      <p class="note">Model forecast for the Scafell Pike summit. Check the forecasters' view (MWIS) before briefing.</p>
     </article>
 
 
@@ -327,7 +358,7 @@ html.screen #summit .tbl-wrap{flex:1;min-height:0;overflow:hidden}
 
 <footer>
   <span>A briefing aid. Always check official forecasts and warnings and follow centre procedures.</span>
-  <span>River data: Environment Agency, Open Government Licence. Tides: UK Hydrographic Office, ADMIRALTY UK Tidal API. Predicted river level: <a href="https://riverpredictor.uk/" target="_blank" rel="noopener">RiverPredictor</a>. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>. Mountain forecast: <a href="https://weather.metoffice.gov.uk/specialist-forecasts/mountain" target="_blank" rel="noopener">Met Office</a>.</span>
+  <span>River data: Environment Agency, Open Government Licence. Tides: UK Hydrographic Office, ADMIRALTY UK Tidal API. Predicted river level: <a href="https://riverpredictor.uk/" target="_blank" rel="noopener">RiverPredictor</a>. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>. Mountain forecasts: <a href="https://www.mwis.org.uk/" target="_blank" rel="noopener">MWIS</a> and <a href="https://weather.metoffice.gov.uk/specialist-forecasts/mountain" target="_blank" rel="noopener">Met Office</a>.</span>
 </footer>
 
 <script>
@@ -396,7 +427,7 @@ function wx(code){
 const icon=(code,cls="wx")=>{const [k,l]=wx(code);return `<svg class="${cls}" role="img" aria-label="${l}"><use href="#i-${k}"/></svg>`;};
 
 /* ---------- state ---------- */
-const S={river:null,floods:null,valley:null,summit:null,tides:null,predict:null};
+const S={river:null,floods:null,valley:null,summit:null,tides:null,predict:null,mwis:null};
 const TIDES_URL="/api/tides";
 const SNAP=window.__SNAPSHOT__||null;
 
@@ -489,10 +520,26 @@ async function loadPredict(){
   return {src:"live",at:new Date(),fetchedAt:new Date(j.fetchedAt||Date.now()),cal:j.calibrations||{},obs,fc};
 }
 
+const MWIS_URL="/api/mwis";
+async function loadMwis(){
+  if(location.protocol==="file:"||SNAP) return {src:"offline",at:new Date()};
+  let r;
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
+    r=await fetch(MWIS_URL,{signal:ctl.signal}); clearTimeout(to);
+  }catch(e){ throw new Error("network"); }
+  const ct=r.headers.get("content-type")||"";
+  if(!ct.includes("json")) return {src:"nofunction",at:new Date()};
+  const j=await r.json();
+  if(j.error) return {src:"error",at:new Date(),code:j.error,detail:j.detail};
+  if(!Array.isArray(j.days)||!j.days.length) return {src:"error",at:new Date(),code:"empty"};
+  return {src:"live",at:new Date(),updated:j.updated,outlook:j.outlook,days:j.days,link:j.link};
+}
+
 async function loadAll(){
   const want=RLOI;
   const tasks={
-    river:loadRiver(want), floods:loadFloods(), valley:loadWx(VALLEY), summit:loadWx(SUMMIT), tides:loadTides(), predict:loadPredict()
+    river:loadRiver(want), floods:loadFloods(), valley:loadWx(VALLEY), summit:loadWx(SUMMIT), tides:loadTides(), predict:loadPredict(), mwis:loadMwis()
   };
   const keys=Object.keys(tasks);
   const res=await Promise.allSettled(Object.values(tasks));
@@ -500,7 +547,7 @@ async function loadAll(){
     const k=keys[i];
     if(k==="river"&&want!==RLOI) return;   // the river was changed while this was loading
     if(r.status==="fulfilled") S[k]=r.value;
-    else if(k==="tides"||k==="predict"){ if(!S[k]||S[k].src!=="live") S[k]={src:"error",at:new Date(),code:"network"}; }
+    else if(k==="tides"||k==="predict"||k==="mwis"){ if(!S[k]||S[k].src!=="live") S[k]={src:"error",at:new Date(),code:"network"}; }
     else if(k==="river"&&RLOI!==RLOI_DEFAULT){ if(!S[k]||S[k].src!=="live"||S[k].rloi!==RLOI) S[k]={src:"error",at:new Date(),rloi:RLOI}; }
     else if(!S[k]||S[k].src!=="live"||(k==="river"&&S[k].rloi&&S[k].rloi!==RLOI)){
       if(SNAP){
@@ -894,13 +941,93 @@ function drawPredictChart(P,now){
   svg.innerHTML=g;
 }
 
+/* ---------- MWIS ---------- */
+let mwisPick=null;   // date of the day opened on phones/laptops
+function mwisPending(msg){
+  return `<div class="pending"><div class="ico" aria-hidden="true">▲</div><div><p>${msg}</p><a class="only-phone" href="https://www.mwis.org.uk/forecasts/english-and-welsh/lake-district" target="_blank" rel="noopener">Open MWIS</a></div></div>`;
+}
+const mwTxt=v=>v==null?"":typeof v==="string"?v:[v.title,v.text].filter(Boolean).join(". ");
+function mwWind(s){
+  s=s||"";
+  let dir="";
+  const d=/\b((?:north|south|east|west)[a-z-]*?)erl(?:y|ies)\b/i.exec(s);
+  if(d) dir=d[1].toLowerCase().replace(/-/g,"").replace(/north/g,"N").replace(/south/g,"S").replace(/east/g,"E").replace(/west/g,"W");
+  else if(/^variable/i.test(s)) dir="Var";
+  const rg=/(\d+)\s*(?:to|-|–)\s*(\d+)\s*mph/i.exec(s), one=/(\d+)\s*mph/i.exec(s);
+  const sp=rg?`${rg[1]}–${rg[2]} mph`:one?`${one[1]} mph`:"";
+  const g=/gusts?\s+(?:to\s+|of\s+)?(\d+)\s*mph/i.exec(s)||/(\d+)\s*mph\+?[^.;,]*\bgusts?\b/i.exec(s);
+  const gust=g&&(!rg||+g[1]>+rg[2])?`, gusts ${g[1]}`:"";
+  return [dir,sp].filter(Boolean).join(" ")+gust;
+}
+function mwCold(s){
+  s=s||"";
+  const main=s.split(/feel|risk of wind chill/i)[0];
+  const t=/(-?\d+)\s*(?:(?:or|to|-|–)\s*(-?\d+)\s*)?C\b/.exec(main);
+  const f=/like\s*(-?\d+)\s*C\b/i.exec(s);
+  const m=n=>String(n).replace("-","−");
+  return [t?`${m(t[1])}${t[2]?"–"+m(t[2]):""}°C`:"", f?`feels ${m(f[1])}°C`:""].filter(Boolean).join(", ");
+}
+function renderMwis(){
+  const M=S.mwis, body=$("mwis-body"), upd=$("mwis-upd"); if(!M) return;
+  upd.textContent=""; upd.classList.remove("stale");
+  if(M.src!=="live"){
+    const msgs={
+      offline:"The MWIS forecast appears here when the dashboard is running online.",
+      nofunction:"The MWIS service isn't running on this site yet.",
+      upstream:"MWIS isn't responding right now.",
+      format:"The MWIS page has changed and couldn't be read. Open it on MWIS instead.",
+      empty:"No forecast came back from MWIS.",
+      network:"Couldn't reach the MWIS service."
+    };
+    body.innerHTML=mwisPending(msgs[M.code]||msgs[M.src]||msgs.network);
+    return;
+  }
+  const today=localHourKey(new Date()).slice(0,10);
+  const tmw=localHourKey(new Date(Date.now()+864e5)).slice(0,10);
+  const days=M.days.filter(d=>d.date>=today);
+  if(!days.length){body.innerHTML=mwisPending("The MWIS forecast is out of date. It will refresh when MWIS publishes a new one.");return;}
+  const iss=/^(\w{3})\b.*?\bat\s+(.+)$/.exec(M.updated||"");
+  upd.textContent=iss?`Issued ${iss[1]} ${iss[2].toLowerCase()}`:"";
+  const label=d=>d.date===today?"Today":d.date===tmw?"Tomorrow":dayName(d.date);
+  const head=days.find(d=>d.headline);
+  if(mwisPick&&!days.some(d=>d.date===mwisPick)) mwisPick=null;
+  const tiles=days.map(d=>{
+    const cf=parseInt(d.cloudFree,10);
+    const wet=d.wet&&d.wet.title||"", cloud=d.cloud&&d.cloud.title||"";
+    return `<button type="button" class="mw-day" data-d="${esc(d.date)}" aria-pressed="${d.date===mwisPick}" title="${esc(label(d))}: show the full forecast">
+      <span class="dn">${esc(label(d))}</span>
+      <span class="cf">${isNaN(cf)?"–":cf+"%"}<small>clear tops</small></span>
+      <span class="ln"><b>${esc(mwWind(d.wind)||"–")}</b></span>
+      <span class="ln">${esc(wet||cloud)}</span>
+      <span class="ln">${esc(mwCold(d.cold))}</span>
+    </button>`;
+  }).join("");
+  const pd=mwisPick&&days.find(d=>d.date===mwisPick);
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${typeof v==="string"?esc(v):`<b>${esc(v.title)}</b> ${esc(v.text||"")}`}</dd>`:"";
+  const detail=pd?`<div class="mw-detail"><dl>
+      ${row("Wind",pd.wind)}${row("Effect",pd.windEffect)}${row("Wet",pd.wet)}${row("Cloud",pd.cloud)}
+      ${row("Clear tops",pd.cloudFree)}${row("Sun",pd.sun)}${row("At 750m",pd.cold)}${row("Freezing",pd.freezing)}
+    </dl></div>`:"";
+  body.innerHTML=`
+    ${head?`<p class="mw-head"><b>${esc(label(head))}</b>${esc(head.headline)}</p>`:""}
+    <div class="mw-days">${tiles}</div>
+    ${detail}
+    ${M.outlook?`<div class="mw-outlook short" id="mw-outlook"><span class="label">Planning outlook</span><p>${esc(M.outlook)}</p><button type="button" id="mw-more">Read more</button></div>`:""}`;
+  body.querySelectorAll(".mw-day").forEach(b=>b.addEventListener("click",()=>{
+    if(root.classList.contains("tv")) return;
+    mwisPick=mwisPick===b.dataset.d?null:b.dataset.d; renderMwis();
+  }));
+  const more=$("mw-more");
+  if(more) more.addEventListener("click",()=>{const o=$("mw-outlook");const s=o.classList.toggle("short");more.textContent=s?"Read more":"Show less";});
+}
+
 function fitSummit(){
   if(!root.classList.contains("screen")) return;
   const t=$("summit-hrs"), tb=t.tBodies[0]; if(!tb) return;
   const wrap=t.parentElement;
   while(tb.rows.length>2&&wrap.scrollHeight>wrap.clientHeight+1) tb.deleteRow(-1);
 }
-function renderAll(){renderStatus();renderSun();renderFloods();renderRiver();renderValley();renderSummit();renderTides();renderPredict();requestAnimationFrame(fitSummit);}
+function renderAll(){renderStatus();renderSun();renderFloods();renderRiver();renderValley();renderSummit();renderTides();renderPredict();renderMwis();requestAnimationFrame(fitSummit);}
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{renderAll();});
 
 /* ---------- run ---------- */
