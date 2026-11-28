@@ -221,6 +221,19 @@ html.screen .mw-outlook p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-o
 html.screen .mw-outlook button,html.screen .mw-detail{display:none}
 html.screen .mw-credit a{color:var(--ink-3);text-decoration:none}
 
+/* What's new pop-up */
+dialog.wn{max-width:min(440px,calc(100vw - 32px));width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:18px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+dialog.wn::backdrop{background:rgba(0,0,0,.55)}
+.wn h2{font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0;line-height:1.1}
+.wn .sub{margin:2px 0 10px}
+.wn ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:.95rem}
+.wn li b{font-weight:600}
+.wn .earlier{margin-top:12px;font-size:.85rem;color:var(--ink-2)}
+.wn .earlier ul{font-size:.85rem;gap:4px}
+.wn-ok{margin-top:14px;width:100%;font:inherit;font-weight:600;font-size:1rem;padding:9px;border-radius:8px;border:0;background:var(--water);color:var(--ground);cursor:pointer}
+.wn-link{font:inherit;color:var(--ink-2);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+html.screen .wn-link{display:none}
+
 footer{margin-top:18px;color:var(--ink-3);font-size:.78rem;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
 footer a{color:var(--ink-2)}
 .only-screen{display:none}
@@ -361,8 +374,26 @@ html.screen #summit .tbl-wrap{flex:1;min-height:0;overflow:hidden}
   </section>
 </main>
 
+<dialog class="wn" id="whatsnew" aria-labelledby="wn-title">
+  <h2 id="wn-title">What's new</h2>
+  <p class="sub">28 November 2026</p>
+  <ul>
+    <li><b>MWIS mountain forecast.</b> The Lake District forecast from MWIS is now on the dashboard: chance of clear tops, summit wind, rain and temperature for the next 3 days.</li>
+    <li><b>Tap a day</b> to see MWIS's full forecast for it.</li>
+    <li><b>Planning outlook.</b> MWIS's look-ahead for the rest of the week. Tap "Read more" to see all of it.</li>
+  </ul>
+  <div class="earlier">
+    <span class="label">Earlier</span>
+    <ul>
+      <li>Pick another river (Irt, Duddon, Calder, Ehen) from the river panel title.</li>
+      <li>Predicted Esk level from RiverPredictor.</li>
+    </ul>
+  </div>
+  <form method="dialog"><button class="wn-ok" id="wn-ok" value="ok">Got it</button></form>
+</dialog>
+
 <footer>
-  <span>A briefing aid. Always check official forecasts and warnings and follow centre procedures.</span>
+  <span>A briefing aid. Always check official forecasts and warnings and follow centre procedures. <button type="button" class="wn-link" id="wn-open">What's new</button></span>
   <span>River data: Environment Agency, Open Government Licence. Tides: UK Hydrographic Office, ADMIRALTY UK Tidal API. Predicted river level: <a href="https://riverpredictor.uk/" target="_blank" rel="noopener">RiverPredictor</a>. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>. Mountain forecasts: <a href="https://www.mwis.org.uk/" target="_blank" rel="noopener">MWIS</a> and <a href="https://weather.metoffice.gov.uk/specialist-forecasts/mountain" target="_blank" rel="noopener">Met Office</a>.</span>
 </footer>
 
@@ -1038,6 +1069,19 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{renderAl
 /* ---------- run ---------- */
 renderClock(); setInterval(renderClock,15e3); setInterval(()=>{renderTides();renderPredict();},60e3);
 loadAll(); setInterval(loadAll,REFRESH_MIN*60e3);
+
+/* ---------- what's new ---------- */
+// Change WHATS_NEW whenever the pop-up text is updated, so everyone sees it once more.
+const WHATS_NEW="2026-11-28-mwis";
+(function(){
+  const d=$("whatsnew"); if(!d||typeof d.showModal!=="function") return;
+  const seen=()=>{try{localStorage.setItem("eskdale-whatsnew",WHATS_NEW);}catch(e){}};
+  d.addEventListener("close",seen);
+  d.addEventListener("click",e=>{if(e.target===d) d.close();});   // tap outside to close
+  const open=$("wn-open"); if(open) open.addEventListener("click",()=>{if(!d.open) d.showModal();});
+  let last=null; try{last=localStorage.getItem("eskdale-whatsnew");}catch(e){}
+  if(!wantScreen&&last!==WHATS_NEW) setTimeout(()=>{if(!d.open) d.showModal();},1200);
+})();
 
 // keep the reception screen awake and pick up new versions twice a day
 let lock=null;
