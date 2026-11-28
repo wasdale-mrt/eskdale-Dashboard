@@ -205,7 +205,7 @@ html.screen .powered a{color:var(--ink-3);text-decoration:none}
   .mw-day .ln{grid-column:2}.mw-day .ln:nth-child(3){grid-row:1}.mw-day .ln:nth-child(4){grid-row:2}.mw-day .ln:nth-child(5){grid-row:3}}
 .mw-day .ln b{color:var(--ink);font-weight:600}
 .mw-detail{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:.86rem}
-.mw-detail dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.mw-detail dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
 .mw-detail dt{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding-top:2px}
 .mw-detail dd{margin:0;color:var(--ink-2)}
 .mw-detail dd b{color:var(--ink);font-weight:600}
@@ -214,11 +214,19 @@ html.screen .powered a{color:var(--ink-3);text-decoration:none}
 .mw-outlook p{margin:3px 0 0;font-size:.86rem;color:var(--ink-2)}
 .mw-outlook button{font:inherit;font-size:.82rem;font-weight:600;color:var(--water);background:none;border:0;padding:2px 0;cursor:pointer}
 .mw-outlook.short p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-html.screen .mw-day{cursor:default}
+.mw-close{float:right;font:inherit;font-size:.8rem;font-weight:600;color:var(--water);background:none;border:0;padding:0 0 4px 8px;cursor:pointer}
 html.screen .mw-day .cf{font-size:1.3rem}
 html.screen .mw-day .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.screen .mw-outlook p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.8rem}
-html.screen .mw-outlook button,html.screen .mw-detail{display:none}
+html.screen .mw-outlook p{font-size:.8rem}
+/* Big monitors (TV layout, not the TV): details open over the panel above, so nothing gets squeezed */
+html.screen #mountain{position:relative}
+html.screen .mw-detail{position:absolute;z-index:5;left:-1px;right:-1px;bottom:calc(100% + 4px);margin:0;max-height:70vh;overflow:auto;padding:10px 14px 12px;border:1px solid var(--water);border-radius:var(--r);background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.9rem}
+html.screen .mw-outlook:not(.short){position:absolute;z-index:5;left:-1px;right:-1px;bottom:calc(100% + 4px);margin:0;padding:10px 14px 12px;border:1px solid var(--water);border-radius:var(--r);background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+html.screen .mw-outlook:not(.short) p{font-size:.9rem}
+/* The real reception TV: nothing to tap */
+html.tv .mw-day{cursor:default}
+html.tv .mw-outlook p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html.tv .mw-outlook button,html.tv .mw-detail,html.tv .mw-close{display:none}
 html.screen .mw-credit a{color:var(--ink-3);text-decoration:none}
 
 /* What's new pop-up */
@@ -1040,7 +1048,7 @@ function renderMwis(){
   }).join("");
   const pd=mwisPick&&days.find(d=>d.date===mwisPick);
   const row=(k,v)=>v?`<dt>${k}</dt><dd>${typeof v==="string"?esc(v):`<b>${esc(v.title)}</b> ${esc(v.text||"")}`}</dd>`:"";
-  const detail=pd?`<div class="mw-detail"><dl>
+  const detail=pd?`<div class="mw-detail"><button type="button" class="mw-close" id="mw-close">Close ✕</button><span class="label">${esc(label(pd))} · full MWIS forecast</span><dl>
       ${row("Wind",pd.wind)}${row("Effect",pd.windEffect)}${row("Wet",pd.wet)}${row("Cloud",pd.cloud)}
       ${row("Clear tops",pd.cloudFree)}${row("Sun",pd.sun)}${row("At 750m",pd.cold)}${row("Freezing",pd.freezing)}
     </dl></div>`:"";
@@ -1053,9 +1061,16 @@ function renderMwis(){
     if(root.classList.contains("tv")) return;
     mwisPick=mwisPick===b.dataset.d?null:b.dataset.d; renderMwis();
   }));
+  const cl=$("mw-close"); if(cl) cl.addEventListener("click",()=>{mwisPick=null;renderMwis();});
   const more=$("mw-more");
   if(more) more.addEventListener("click",()=>{const o=$("mw-outlook");const s=o.classList.toggle("short");more.textContent=s?"Read more":"Show less";});
 }
+
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape") return;
+  if(mwisPick){mwisPick=null;renderMwis();}
+  const o=$("mw-outlook"); if(o&&!o.classList.contains("short")){o.classList.add("short");const m=$("mw-more");if(m) m.textContent="Read more";}
+});
 
 function fitSummit(){
   if(!root.classList.contains("screen")) return;
