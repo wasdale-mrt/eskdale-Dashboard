@@ -21,7 +21,7 @@ import { X509Certificate } from "node:crypto";
 const PAGE = "https://lvc.wasdale.com/index.php";
 const HOST = "lvc.wasdale.com";
 const UA = "EskdaleConditions/1 (Outward Bound Eskdale dashboard)";
-let extraCa = null; // the downloaded intermediate, kept while the function stays warm
+let extraCa = null; // the downloaded intermediates, kept while the function stays warm
 
 export default async () => {
   const deadline = Date.now() + 9000; // Netlify stops functions after 10 s
@@ -80,23 +80,34 @@ function issuerUrl(deadline) {
   });
 }
 
+// Follow the "CA Issuers" addresses up the chain (at most 3 steps), like a browser does,
+// until we reach a certificate issued by one of the normal trusted roots.
 async function fetchIntermediate(deadline) {
-  const url = await issuerUrl(deadline);
-  const ctl = new AbortController();
-  const to = setTimeout(() => ctl.abort(), Math.max(1000, deadline - Date.now()));
-  try {
-    const r = await fetch(url, { signal: ctl.signal });
-    if (!r.ok) throw new Error(`intermediate HTTP ${r.status}`);
-    const buf = Buffer.from(await r.arrayBuffer());
-    return new X509Certificate(buf).toString(); // DER or PEM in, PEM out
-  } finally { clearTimeout(to); }
+  const roots = new Set(tls.rootCertificates.map(pem => { try { return new X509Certificate(pem).subject; } catch (e) { return null; } }));
+  const pems = [];
+  let url = await issuerUrl(deadline);
+  for (let i = 0; i < 3 && url; i++) {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), Math.max(1000, deadline - Date.now()));
+    let x;
+    try {
+      const r = await fetch(url, { signal: ctl.signal });
+      if (!r.ok) throw new Error(`intermediate HTTP ${r.status}`);
+      x = new X509Certificate(Buffer.from(await r.arrayBuffer())); // DER or PEM
+    } finally { clearTimeout(to); }
+    pems.push(x.toString());
+    if (x.subject === x.issuer || roots.has(x.issuer)) break;
+    const m = /CA Issuers - URI:(\S+)/.exec(x.infoAccess || "");
+    url = m ? m[1] : null;
+  }
+  return pems;
 }
 
-function verifiedGet(intermediatePem, deadline) {
+function verifiedGet(intermediatePems, deadline) {
   return new Promise((resolve, reject) => {
     const req = https.get(PAGE, {
       headers: { "user-agent": UA },
-      ca: [...tls.rootCertificates, intermediatePem], // normal roots plus the missing link; still verified
+      ca: [...tls.rootCertificates, ...intermediatePems], // normal roots plus the missing links; still verified
     }, res => {
       if (res.statusCode !== 200) { res.resume(); reject(new Error(`HTTP ${res.statusCode}`)); return; }
       const parts = [];
