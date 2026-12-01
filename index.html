@@ -147,6 +147,20 @@ table.hrs{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-nume
 .cold{color:var(--water)}
 .note{font-size:.76rem;color:var(--ink-3);margin:8px 0 0}
 
+/* Webcam */
+.cam{position:relative;display:block;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid var(--line)}
+.cam img{display:block;width:100%;height:100%;object-fit:cover}
+.cam .cam-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;color:var(--ink-2);font-size:.88rem;background:var(--panel-2)}
+.cam .cam-msg[hidden]{display:none}
+html.screen #webcam .note a{color:var(--ink-3);text-decoration:none}
+/* The TV is full, so the webcam only shows there with ?screen&webcam (it takes rows from the fell-top table) */
+html.screen:not(.cam-on) #webcam{display:none}
+/* On the big screen the webcam is a compact strip so the fell-top and tide panels keep their room */
+html.screen #webcam{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:1rem;padding-block:.8rem}
+html.screen #webcam .cam{grid-column:1;grid-row:1 / 3;height:15vh;width:auto}
+html.screen #webcam .ph{grid-column:2;grid-row:1;margin:0;flex-direction:column;align-items:flex-start;gap:.3rem}
+html.screen #webcam .note{grid-column:2;grid-row:2;align-self:end;margin:0}
+
 /* Placeholders */
 .pending{display:flex;gap:12px;align-items:flex-start}
 .pending .ico{flex:none;width:36px;height:36px;border-radius:8px;border:1px dashed var(--ink-3);display:grid;place-items:center;color:var(--ink-3)}
@@ -341,7 +355,10 @@ html.screen #summit .tbl-wrap{flex:1;min-height:0;overflow:hidden}
 
   <section class="col c2">
     <article class="panel grow" id="valley">
-      <div class="ph"><h2>Valley · Eskdale</h2><span class="upd" id="valley-upd"></span></div>
+      <div class="ph"><h2 class="pick"><select id="valley-pick" aria-label="Choose a valley">
+        <option value="eskdale">Valley · Eskdale</option>
+        <option value="wasdale">Valley · Wasdale</option>
+      </select><span class="caret" aria-hidden="true">▾</span></h2><span class="upd" id="valley-upd"></span></div>
       <div class="now" id="valley-now"></div>
       <div class="kv" id="valley-kv"></div>
       <div class="label">Next 24 hours · temperature and chance of rain</div>
@@ -370,6 +387,14 @@ html.screen #summit .tbl-wrap{flex:1;min-height:0;overflow:hidden}
     </article>
 
 
+    <article class="panel" id="webcam">
+      <div class="ph"><h2>Webcam · Wasdale</h2><span class="upd" id="webcam-upd"></span></div>
+      <a class="cam" href="https://lvc.wasdale.com/index.php" target="_blank" rel="noopener" aria-label="Open the Wasdale webcam page">
+        <img id="webcam-img" alt="Wasdale webcam: Kirk Fell and Great Gable" hidden>
+        <span class="cam-msg" id="webcam-msg">Loading the webcam…</span>
+      </a>
+      <p class="note">Kirk Fell and Great Gable from Wasdale. New picture about every 15 minutes; it is dark at night. <a href="https://lvc.wasdale.com/index.php" target="_blank" rel="noopener">Wasdale live feed</a><span class="only-screen"> (lvc.wasdale.com)</span></p>
+    </article>
     <article class="panel" id="tides">
       <div class="ph"><h2>Tides · Tarn Point</h2><span class="upd" id="tides-upd"></span></div>
       <div id="tides-body">
@@ -384,15 +409,15 @@ html.screen #summit .tbl-wrap{flex:1;min-height:0;overflow:hidden}
 
 <dialog class="wn" id="whatsnew" aria-labelledby="wn-title">
   <h2 id="wn-title">What's new</h2>
-  <p class="sub">28 November 2026</p>
+  <p class="sub">1 December 2026</p>
   <ul>
-    <li><b>MWIS mountain forecast.</b> The Lake District forecast from MWIS is now on the dashboard: chance of clear tops, summit wind, rain and temperature for the next 3 days.</li>
-    <li><b>Tap a day</b> to see MWIS's full forecast for it.</li>
-    <li><b>Planning outlook.</b> MWIS's look-ahead for the rest of the week. Tap "Read more" to see all of it.</li>
+    <li><b>Wasdale webcam.</b> A live picture of Kirk Fell and Great Gable from Wasdale, updated about every 15 minutes. Tap it to open the full feed.</li>
+    <li><b>Wasdale valley weather.</b> Tap the valley panel title to switch between Eskdale and Wasdale.</li>
   </ul>
   <div class="earlier">
     <span class="label">Earlier</span>
     <ul>
+      <li>MWIS mountain forecast, with the full forecast for each day and the planning outlook.</li>
       <li>Pick another river (Irt, Duddon, Calder, Ehen) from the river panel title.</li>
       <li>Predicted Esk level from RiverPredictor.</li>
     </ul>
@@ -402,7 +427,7 @@ html.screen #summit .tbl-wrap{flex:1;min-height:0;overflow:hidden}
 
 <footer>
   <span>A briefing aid. Always check official forecasts and warnings and follow centre procedures. <button type="button" class="wn-link" id="wn-open">What's new</button></span>
-  <span>River data: Environment Agency, Open Government Licence. Tides: UK Hydrographic Office, ADMIRALTY UK Tidal API. Predicted river level: <a href="https://riverpredictor.uk/" target="_blank" rel="noopener">RiverPredictor</a>. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>. Mountain forecasts: <a href="https://www.mwis.org.uk/" target="_blank" rel="noopener">MWIS</a> and <a href="https://weather.metoffice.gov.uk/specialist-forecasts/mountain" target="_blank" rel="noopener">Met Office</a>.</span>
+  <span>River data: Environment Agency, Open Government Licence. Tides: UK Hydrographic Office, ADMIRALTY UK Tidal API. Predicted river level: <a href="https://riverpredictor.uk/" target="_blank" rel="noopener">RiverPredictor</a>. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>. Webcam: <a href="https://lvc.wasdale.com/index.php" target="_blank" rel="noopener">Wasdale live feed</a>. Mountain forecasts: <a href="https://www.mwis.org.uk/" target="_blank" rel="noopener">MWIS</a> and <a href="https://weather.metoffice.gov.uk/specialist-forecasts/mountain" target="_blank" rel="noopener">Met Office</a>.</span>
 </footer>
 
 <script>
@@ -413,13 +438,19 @@ const TZ="Europe/London";
 const EA="https://environment.data.gov.uk/flood-monitoring";
 const RLOI_DEFAULT="5037";   // Cropple How. Every page load starts here.
 let RLOI=RLOI_DEFAULT;
-const VALLEY={lat:54.3995,lon:-3.2880,elev:60,name:"Eskdale Green"};
+const VALLEYS={
+  eskdale:{lat:54.3995,lon:-3.2880,elev:60,name:"Eskdale Green"},
+  wasdale:{lat:54.4660,lon:-3.2560,elev:80,name:"Wasdale Head"}
+};
+let VALLEY_KEY="eskdale";   // Every page load starts on Eskdale; the TV can use ?valley=wasdale.
 const SUMMIT={lat:54.4542,lon:-3.2116,elev:978,name:"Scafell Pike"};
 const REFRESH_MIN=10;
 
 const root=document.documentElement;
 const qs=new URLSearchParams(location.search);
 const wantScreen=qs.has("screen")||location.hash==="#screen";
+if(VALLEYS[qs.get("valley")]) VALLEY_KEY=qs.get("valley");
+root.classList.toggle("cam-on",qs.has("webcam"));
 function decideScreen(){
   const big=window.innerWidth>=1600&&window.innerHeight>=800&&window.innerWidth>window.innerHeight;
   root.classList.toggle("screen",wantScreen||big);
@@ -581,15 +612,18 @@ async function loadMwis(){
 }
 
 async function loadAll(){
-  const want=RLOI;
+  const want=RLOI, wantV=VALLEY_KEY;
+  loadWebcam();
   const tasks={
-    river:loadRiver(want), floods:loadFloods(), valley:loadWx(VALLEY), summit:loadWx(SUMMIT), tides:loadTides(), predict:loadPredict(), mwis:loadMwis()
+    river:loadRiver(want), floods:loadFloods(), valley:loadWx(VALLEYS[VALLEY_KEY]), summit:loadWx(SUMMIT), tides:loadTides(), predict:loadPredict(), mwis:loadMwis()
   };
   const keys=Object.keys(tasks);
   const res=await Promise.allSettled(Object.values(tasks));
   res.forEach((r,i)=>{
     const k=keys[i];
     if(k==="river"&&want!==RLOI) return;   // the river was changed while this was loading
+    if(k==="valley"&&wantV!==VALLEY_KEY) return;   // the valley was changed while this was loading
+    if(k==="valley"&&r.status==="fulfilled") r.value.key=wantV;
     if(r.status==="fulfilled") S[k]=r.value;
     else if(k==="tides"||k==="predict"||k==="mwis"){ if(!S[k]||S[k].src!=="live") S[k]={src:"error",at:new Date(),code:"network"}; }
     else if(k==="river"&&RLOI!==RLOI_DEFAULT){ if(!S[k]||S[k].src!=="live"||S[k].rloi!==RLOI) S[k]={src:"error",at:new Date(),rloi:RLOI}; }
@@ -730,6 +764,31 @@ $("river-pick").addEventListener("change",async e=>{
   if(RLOI!==want) return;       // picked something else in the meantime
   S.river=r; renderRiver(); renderStatus();
 });
+
+// Picking the valley (Eskdale or Wasdale). Like the river, each page load starts on Eskdale.
+$("valley-pick").value=VALLEY_KEY;
+$("valley-pick").addEventListener("change",async e=>{
+  const want=e.target.value; if(!VALLEYS[want]) return; VALLEY_KEY=want;
+  $("valley-upd").textContent="Loading…";
+  let b; try{ b=Object.assign(await loadWx(VALLEYS[want]),{key:want}); }catch(err){ b={src:"error",at:new Date(),key:want}; }
+  if(VALLEY_KEY!==want) return;   // picked something else in the meantime
+  S.valley=b; renderValley(); renderSun(); renderStatus();
+});
+
+// Wasdale webcam: the picture comes through /api/webcam. Asked for at most every 5 minutes.
+const WEBCAM_URL="/api/webcam";
+function loadWebcam(){
+  const img=$("webcam-img"), msg=$("webcam-msg"); if(!img) return;
+  if(location.protocol==="file:"||SNAP){ msg.textContent="The webcam shows on the live site."; return; }
+  const slot=Math.floor(Date.now()/300e3);
+  const next=new Image();
+  next.onload=()=>{ img.src=next.src; img.hidden=false; msg.hidden=true;
+    const u=$("webcam-upd"); u.textContent=`Checked ${fTime.format(new Date())}`; u.classList.remove("stale"); };
+  next.onerror=()=>{ const u=$("webcam-upd");
+    if(img.hidden){ msg.hidden=false; msg.textContent="Webcam not available right now."; u.textContent=""; }
+    else { u.textContent=`Last picture ${u.textContent.replace(/^(Checked|Last picture) /,"")}`; u.classList.add("stale"); } };
+  next.src=`${WEBCAM_URL}?t=${slot}`;
+}
 
 // Other panels in the column can change height after the river is drawn (e.g. the forecast
 // arriving, or a flood banner), so redraw the river chart whenever its box changes size.
@@ -1087,7 +1146,7 @@ loadAll(); setInterval(loadAll,REFRESH_MIN*60e3);
 
 /* ---------- what's new ---------- */
 // Change WHATS_NEW whenever the pop-up text is updated, so everyone sees it once more.
-const WHATS_NEW="2026-11-28-mwis";
+const WHATS_NEW="2026-12-01-webcam";
 (function(){
   const d=$("whatsnew"); if(!d||typeof d.showModal!=="function") return;
   const seen=()=>{try{localStorage.setItem("eskdale-whatsnew",WHATS_NEW);}catch(e){}};
