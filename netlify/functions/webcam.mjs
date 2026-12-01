@@ -33,7 +33,8 @@ export default async () => {
       },
     });
   } catch (err) {
-    return fail("upstream", String(err && err.message || err), 60);
+    const c = err && err.cause;
+    return fail("upstream", [String(err && err.message || err), c && (c.code || c.message)].filter(Boolean).join(": "), 60);
   }
 };
 
